@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\Admin\AiQuotaController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\PermissionChangeRequestController;
 use App\Http\Controllers\Admin\ServiceVersionController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
@@ -15,9 +16,10 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ServiceRequestPrintController;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'public.home')->name('home');
@@ -56,6 +58,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/account/api-keys', [ApiKeyController::class, 'store'])->name('account.api-keys.store');
     Route::delete('/account/api-keys/{apiKey}', [ApiKeyController::class, 'destroy'])->name('account.api-keys.destroy');
     Route::get('/service-requests/{serviceRequest}/print', [ServiceRequestPrintController::class, 'show'])->name('service-requests.print');
+    Route::post('/privacy/consent', [PrivacyController::class, 'recordConsent'])->name('privacy.consent');
+    Route::post('/privacy/deletion-request', [PrivacyController::class, 'requestDeletion'])->name('privacy.deletion');
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {
@@ -72,10 +76,13 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
     Route::get('/services/{service}/versions', [ServiceVersionController::class, 'index'])->name('services.versions.index');
     Route::post('/services/{service}/versions/{masterVersion}/restore', [ServiceVersionController::class, 'restore'])
         ->name('services.versions.restore');
+    Route::post('/permission-requests', [PermissionChangeRequestController::class, 'store'])
+        ->name('permission-requests.store');
+    Route::post('/permission-requests/{permissionChangeRequest}/review', [PermissionChangeRequestController::class, 'review'])
+        ->name('permission-requests.review');
 });
 
-// Rute stub untuk alur yang dikerjakan pada minggu berikutnya
-Route::post('/two-factor', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #10)'))->name('two-factor.verify');
+Route::post('/two-factor', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
 Route::post('/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:3,1')->name('password.email');
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 

@@ -24,7 +24,9 @@ use Illuminate\Support\Facades\DB;
     'email_verified_at',
     'password',
     'phone',
+    'address',
     'status',
+    'two_factor_enabled',
     'deactivation_reason',
     'deactivated_by',
     'deactivated_at',
@@ -48,6 +50,8 @@ class User extends Authenticatable
             'locked_until' => 'datetime',
             'password' => 'hashed',
             'phone' => 'encrypted',
+            'address' => 'encrypted',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 

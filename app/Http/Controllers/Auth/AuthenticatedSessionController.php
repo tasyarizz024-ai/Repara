@@ -8,7 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AppNotification;
 use App\Models\LoginHistory;
+use App\Models\TwoFactorCode;
 use App\Models\User;
+use App\Services\EmailOutboxService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,6 +85,28 @@ class AuthenticatedSessionController extends Controller
 
         $user->forceFill(['failed_attempts' => 0, 'locked_until' => null])->save();
         $this->recordHistory($request, $user, $login, 'success');
+
+        if ($user->two_factor_enabled) {
+            $plainOtp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+            TwoFactorCode::query()->create([
+                'user_id' => $user->id,
+                'code_hash' => hash('sha256', $plainOtp),
+                'expires_at' => now()->addMinutes(5),
+                'created_at' => now(),
+            ]);
+
+            app(EmailOutboxService::class)->queue(
+                $user->email,
+                'Kode Verifikasi Dua Langkah REPARA',
+                "Kode verifikasi Anda: {$plainOtp}. Berlaku selama 5 menit."
+            );
+
+            $request->session()->put('two_factor_user_id', $user->id);
+            $request->session()->put('two_factor_remember', $request->boolean('remember'));
+
+            return redirect()->route('two-factor')->with('status', 'Kode verifikasi 6 digit dikirim ke email Anda.');
+        }
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
