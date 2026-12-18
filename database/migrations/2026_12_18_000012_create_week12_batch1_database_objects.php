@@ -108,10 +108,13 @@ return new class extends Migration
     public function down(): void
     {
         DB::unprepared('DROP PROCEDURE IF EXISTS sp_setujui_estimasi');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_users_ai_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_users_au_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_users_ad_audit');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_spare_parts_ai_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_spare_parts_au_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_spare_parts_ad_audit');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_service_requests_ai_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_service_requests_au_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_service_requests_ad_audit');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_roles_bu_prevent_cycle');

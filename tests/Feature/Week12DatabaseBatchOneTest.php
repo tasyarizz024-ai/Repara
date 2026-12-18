@@ -148,7 +148,7 @@ class Week12DatabaseBatchOneTest extends TestCase
         $this->assertSame(0, DB::table('service_status_history')->where('service_request_id', $request->id)->count());
     }
 
-    public function test_audit_triggers_record_direct_updates_and_deletes(): void
+    public function test_audit_triggers_record_direct_inserts_updates_and_deletes(): void
     {
         $this->seed(DatabaseSeeder::class);
         $request = $this->createServiceRequest([
@@ -165,6 +165,17 @@ class Week12DatabaseBatchOneTest extends TestCase
         DB::table('users')->where('id', $user->id)->delete();
 
         foreach (['service_requests', 'spare_parts', 'users'] as $table) {
+            $rowId = match ($table) {
+                'service_requests' => $request->id,
+                'spare_parts' => $part->id,
+                'users' => $user->id,
+            };
+
+            $this->assertDatabaseHas('audit_logs', [
+                'table_name' => $table,
+                'row_id' => $rowId,
+                'action' => 'insert',
+            ]);
             $this->assertDatabaseHas('audit_logs', ['table_name' => $table, 'action' => 'update']);
             $this->assertDatabaseHas('audit_logs', ['table_name' => $table, 'action' => 'delete']);
         }
