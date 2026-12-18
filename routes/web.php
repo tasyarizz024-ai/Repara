@@ -44,6 +44,7 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
     Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
     Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
+    Route::post('/brands/{id}/restore', [BrandController::class, 'restore'])->name('brands.restore');
     Route::post('/users/{user}/toggle-status', [UserStatusController::class, 'toggle'])->name('users.toggle-status');
 });
 

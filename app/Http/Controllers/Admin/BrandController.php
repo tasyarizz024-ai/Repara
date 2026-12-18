@@ -60,4 +60,12 @@ class BrandController extends Controller
 
         return redirect()->route('admin.brands.index')->with('status', "Merek {$brandName} berhasil dihapus.");
     }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $brand = Brand::withTrashed()->findOrFail($id);
+        $brand->restore();
+
+        return redirect()->route('admin.brands.index')->with('status', "Merek {$brand->name} berhasil dipulihkan.");
+    }
 }
