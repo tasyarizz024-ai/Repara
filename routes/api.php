@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/v1/payments/webhook', [SimulatedPaymentWebhookController::class, 'handle'])->name('api.v1.payments.webhook');
 
-Route::middleware('auth.api')->prefix('v1')->group(function () {
+Route::middleware(['auth.api', 'throttle:api'])->prefix('v1')->group(function () {
     Route::get('/devices', [DeviceController::class, 'index']);
     Route::post('/service-requests/{serviceRequest}/summary', [AiSummaryController::class, 'store']);
     Route::post('/service-requests/{serviceRequest}/summary-feedback', [AiSummaryController::class, 'feedback']);
