@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AccountSecurityController;
+use App\Http\Controllers\ActivityFeedController;
 use App\Http\Controllers\Admin\AiQuotaController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\PermissionChangeRequestController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\TwoFactorController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ServiceRequestPrintController;
@@ -60,6 +62,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/service-requests/{serviceRequest}/print', [ServiceRequestPrintController::class, 'show'])->name('service-requests.print');
     Route::post('/privacy/consent', [PrivacyController::class, 'recordConsent'])->name('privacy.consent');
     Route::post('/privacy/deletion-request', [PrivacyController::class, 'requestDeletion'])->name('privacy.deletion');
+    Route::post('/service-requests/{serviceRequest}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::get('/activity-feed', [ActivityFeedController::class, 'index'])->name('activity.feed');
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {

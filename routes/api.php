@@ -24,5 +24,8 @@ Route::middleware('auth.api')->prefix('v1')->group(function () {
     Route::middleware('permission:reports.view')->prefix('reports')->group(function (): void {
         Route::get('/service-requests', [ReportController::class, 'serviceRequests']);
         Route::get('/dashboard', [ReportController::class, 'dashboard']);
+        Route::get('/period-comparison', [ReportController::class, 'periodComparison']);
+        Route::get('/window-trends', [ReportController::class, 'windowTrends']);
+        Route::get('/export', [ReportController::class, 'exportCsv']);
     });
 });

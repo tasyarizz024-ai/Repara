@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -47,6 +48,105 @@ class ReportController extends Controller
             'recaps' => $recaps->orderBy('status')->get(),
             'rankings' => $rankings->orderByDesc('total_requests')->orderBy('organization_name')->get(),
         ]);
+    }
+
+    public function periodComparison(Request $request): JsonResponse
+    {
+        $month = (string) $request->query('month', now()->format('Y-m'));
+        $currentStart = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+        $currentEnd = $currentStart->copy()->endOfMonth();
+        $prevStart = $currentStart->copy()->subMonth()->startOfMonth();
+        $prevEnd = $prevStart->copy()->endOfMonth();
+
+        $currentQuery = DB::table('v_service_request_report')->whereBetween('created_at', [$currentStart, $currentEnd]);
+        $prevQuery = DB::table('v_service_request_report')->whereBetween('created_at', [$prevStart, $prevEnd]);
+
+        $this->scopeByUser($currentQuery, $request);
+        $this->scopeByUser($prevQuery, $request);
+
+        $currentTotal = (float) $currentQuery->sum('total_amount');
+        $previousTotal = (float) $prevQuery->sum('total_amount');
+        $diff = round($currentTotal - $previousTotal, 2);
+        $pctChange = $previousTotal > 0.0
+            ? round(($diff / $previousTotal) * 100, 2)
+            : null;
+
+        return response()->json([
+            'current_month' => $currentStart->format('Y-m'),
+            'previous_month' => $prevStart->format('Y-m'),
+            'current_total' => $currentTotal,
+            'previous_total' => $previousTotal,
+            'difference' => $diff,
+            'percentage_change' => $pctChange,
+        ]);
+    }
+
+    public function windowTrends(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $whereSql = '';
+        $bindings = [];
+
+        if (! $user->hasPermission('admin.view_audit')) {
+            if ($user->organization_id !== null) {
+                $whereSql = 'WHERE organization_id = ?';
+                $bindings[] = $user->organization_id;
+            } else {
+                $whereSql = 'WHERE customer_id = ?';
+                $bindings[] = $user->id;
+            }
+        }
+
+        $rows = DB::select(
+            "SELECT
+                report_month,
+                monthly_total,
+                SUM(monthly_total) OVER (ORDER BY report_month) AS running_total,
+                RANK() OVER (ORDER BY monthly_total DESC) AS revenue_rank
+            FROM (
+                SELECT DATE_FORMAT(created_at, '%Y-%m') AS report_month, SUM(total_amount) AS monthly_total
+                FROM service_requests
+                {$whereSql}
+                GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+            ) AS monthly_agg
+            ORDER BY report_month ASC",
+            $bindings
+        );
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $filters = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+        ]);
+
+        $query = DB::table('v_service_request_report')
+            ->whereBetween('created_at', [
+                Carbon::parse($filters['from'])->startOfDay(),
+                Carbon::parse($filters['to'])->endOfDay(),
+            ]);
+
+        $this->scopeByUser($query, $request);
+        $rows = $query->orderBy('created_at')->get();
+
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'wb');
+            fputcsv($out, ['doc_no', 'organization_name', 'customer_name', 'status', 'total_amount', 'created_at']);
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    $row->doc_no,
+                    $row->organization_name,
+                    $row->customer_name,
+                    $row->status,
+                    $row->total_amount,
+                    $row->created_at,
+                ]);
+            }
+            fclose($out);
+        }, 'laporan-servis.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function scopeByUser($query, Request $request): void
