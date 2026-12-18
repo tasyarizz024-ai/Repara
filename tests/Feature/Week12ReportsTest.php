@@ -58,7 +58,7 @@ class Week12ReportsTest extends TestCase
         $orgOne = Organization::query()->where('slug', 'sari-service')->firstOrFail();
         $orgTwo = Organization::query()->where('slug', 'lampung-gadget-care')->firstOrFail();
         $device = $this->createDevice($customer);
-        $first = $this->createRequest($customer, $orgOne, $device, '2026-12-10', 100000, 'selesai');
+        $first = $this->createRequest($customer, $orgOne, $device, '2026-12-10', 100000, 'menunggu_persetujuan_pelanggan');
         $this->createRequest($customer, $orgOne, $device, '2026-12-12', 50000, 'diajukan');
         $this->createRequest($customer, $orgTwo, $device, '2026-12-11', 25000, 'diajukan');
 

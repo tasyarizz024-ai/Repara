@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\ActivityFeedController;
 use App\Http\Controllers\Admin\AiQuotaController;
+use App\Http\Controllers\Admin\AuditReportController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\PermissionChangeRequestController;
 use App\Http\Controllers\Admin\ServiceVersionController;
+use App\Http\Controllers\Admin\SystemStatusController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
 use App\Http\Controllers\ApiKeyController;
@@ -20,11 +22,13 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PersonalDataExportController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ServiceRequestPrintController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'public.home')->name('home');
+Route::view('/docs/api', 'public.api-docs')->name('docs.api');
 
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/register', 'auth.register')->name('register');
@@ -43,6 +47,7 @@ Route::post('/email/verification-notification', [EmailVerificationController::cl
 
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+Route::post('/auth/google/confirm-merge', [GoogleAuthController::class, 'confirmMerge'])->name('auth.google.confirm-merge');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/account/social/google/link', [GoogleAuthController::class, 'link'])->name('account.social.google.link');
@@ -65,6 +70,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/service-requests/{serviceRequest}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
     Route::get('/activity-feed', [ActivityFeedController::class, 'index'])->name('activity.feed');
+    Route::get('/account/personal-data/export', [PersonalDataExportController::class, 'export'])->name('account.personal-data.export');
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {
@@ -85,6 +91,18 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
         ->name('permission-requests.store');
     Route::post('/permission-requests/{permissionChangeRequest}/review', [PermissionChangeRequestController::class, 'review'])
         ->name('permission-requests.review');
+    Route::get('/audit-logs', [AuditReportController::class, 'index'])
+        ->middleware('permission:admin.view_audit')
+        ->name('audit-logs.index');
+    Route::get('/audit-logs/verify-chain', [AuditReportController::class, 'verifyChain'])
+        ->middleware('permission:admin.view_audit')
+        ->name('audit-logs.verify-chain');
+    Route::get('/system-status', [SystemStatusController::class, 'show'])
+        ->middleware('permission:admin.view_audit')
+        ->name('system-status');
+    Route::get('/system-status', [SystemStatusController::class, 'show'])
+        ->middleware('permission:admin.view_audit')
+        ->name('system-status');
 });
 
 Route::post('/two-factor', [TwoFactorController::class, 'verify'])->name('two-factor.verify');

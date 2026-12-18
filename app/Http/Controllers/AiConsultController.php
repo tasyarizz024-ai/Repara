@@ -22,6 +22,12 @@ class AiConsultController extends Controller
             return response()->json($result, 403);
         }
 
-        return response()->json($result, $result['ok'] ? 200 : 503);
+        $httpStatus = match (true) {
+            $result['ok'] => 200,
+            ($result['status'] ?? null) === 'quota_exceeded' => 429,
+            default => 503,
+        };
+
+        return response()->json($result, $httpStatus);
     }
 }

@@ -149,6 +149,52 @@ class ReportController extends Controller
         }, 'laporan-servis.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function crosstab(Request $request): JsonResponse
+    {
+        $rows = DB::table('service_requests as sr')
+            ->leftJoin('problem_types as pt', 'pt.id', '=', 'sr.problem_type_id')
+            ->selectRaw("COALESCE(pt.name, 'Umum') AS problem_name, DATE_FORMAT(sr.created_at, '%Y-%m') AS report_month, COUNT(*) AS total")
+            ->groupByRaw("COALESCE(pt.name, 'Umum'), DATE_FORMAT(sr.created_at, '%Y-%m')")
+            ->orderBy('problem_name')
+            ->orderBy('report_month')
+            ->get();
+
+        $matrix = [];
+        $months = [];
+        foreach ($rows as $row) {
+            $months[$row->report_month] = true;
+            $matrix[$row->problem_name][$row->report_month] = (int) $row->total;
+        }
+
+        return response()->json([
+            'months' => array_keys($months),
+            'matrix' => $matrix,
+        ]);
+    }
+
+    public function dynamicFilter(Request $request): JsonResponse
+    {
+        $allowedSort = ['created_at', 'total_amount', 'doc_no', 'status'];
+
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', 'max:40'],
+            'sort_by' => ['nullable', 'in:'.implode(',', $allowedSort)],
+            'sort_dir' => ['nullable', 'in:asc,desc'],
+        ]);
+
+        $sortBy = $validated['sort_by'] ?? 'created_at';
+        $sortDir = $validated['sort_dir'] ?? 'desc';
+
+        $query = DB::table('v_service_request_report');
+        if (! empty($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
+
+        $this->scopeByUser($query, $request);
+
+        return response()->json($query->orderBy($sortBy, $sortDir)->paginate(25));
+    }
+
     private function scopeByUser($query, Request $request): void
     {
         $user = $request->user();

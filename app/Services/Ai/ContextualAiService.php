@@ -71,6 +71,7 @@ class ContextualAiService
 
         return [
             'ok' => $result['ok'],
+            'status' => $result['log']->status,
             'reply' => $result['reply'],
             'disclaimer' => $result['disclaimer'],
             'references' => $references,

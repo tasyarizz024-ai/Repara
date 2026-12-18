@@ -157,7 +157,7 @@ class Week12DatabaseBatchOneTest extends TestCase
         $part = $this->createPart();
         $user = User::factory()->create();
 
-        DB::table('service_requests')->where('id', $request->id)->update(['status' => 'diperiksa']);
+        DB::table('service_requests')->where('id', $request->id)->update(['status' => 'menunggu_dp']);
         DB::table('spare_parts')->where('id', $part->id)->update(['stock_qty' => 8]);
         DB::table('users')->where('id', $user->id)->update(['name' => 'Nama Diubah']);
         DB::table('service_requests')->where('id', $request->id)->delete();
@@ -257,9 +257,11 @@ class Week12DatabaseBatchOneTest extends TestCase
             $items
         );
 
-        DB::table('service_requests')->where('id', $request->id)->update([
-            'status' => 'menunggu_persetujuan_pelanggan',
-        ]);
+        foreach (['diterima', 'diperiksa', 'menunggu_persetujuan_pelanggan'] as $nextStatus) {
+            DB::table('service_requests')->where('id', $request->id)->update([
+                'status' => $nextStatus,
+            ]);
+        }
 
         return $request->fresh('items');
     }

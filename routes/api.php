@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\SimulatedPaymentWebhookController;
 use App\Http\Controllers\Api\V1\SparePartImportController;
+use App\Http\Controllers\Api\V2\ServiceRequestController as ServiceRequestV2Controller;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/v1/payments/webhook', [SimulatedPaymentWebhookController::class, 'handle'])->name('api.v1.payments.webhook');
@@ -27,5 +28,11 @@ Route::middleware(['auth.api', 'throttle:api'])->prefix('v1')->group(function ()
         Route::get('/period-comparison', [ReportController::class, 'periodComparison']);
         Route::get('/window-trends', [ReportController::class, 'windowTrends']);
         Route::get('/export', [ReportController::class, 'exportCsv']);
+        Route::get('/crosstab', [ReportController::class, 'crosstab']);
+        Route::get('/filter', [ReportController::class, 'dynamicFilter']);
     });
+});
+
+Route::middleware(['auth.api', 'throttle:api'])->prefix('v2')->group(function () {
+    Route::get('/service-requests/{serviceRequest}', [ServiceRequestV2Controller::class, 'show']);
 });

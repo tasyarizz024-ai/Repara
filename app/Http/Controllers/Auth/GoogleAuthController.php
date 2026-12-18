@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -79,6 +80,25 @@ class GoogleAuthController extends Controller
             return $this->completeLink($request, $providerUserId, $email);
         }
 
+        $existingLocal = User::query()->where('email', $email)->first();
+        $alreadyLinked = SocialIdentity::query()
+            ->where('provider', 'google')
+            ->where('provider_user_id', $providerUserId)
+            ->exists();
+
+        if ($existingLocal && ! $alreadyLinked) {
+            $request->session()->put('pending_social_merge', [
+                'user_id' => $existingLocal->id,
+                'provider' => 'google',
+                'provider_user_id' => $providerUserId,
+                'provider_email' => $email,
+            ]);
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['login' => 'Email sudah terdaftar. Konfirmasikan kata sandi akun lama Anda untuk menautkan akun Google.']);
+        }
+
         $user = DB::transaction(function () use ($providerUserId, $email, $name): User {
             $identity = SocialIdentity::query()
                 ->where('provider', 'google')
@@ -123,6 +143,37 @@ class GoogleAuthController extends Controller
         $target = Route::has('demo.customer') ? route('demo.customer') : route('home');
 
         return redirect()->to($target)->with('status', 'Berhasil masuk dengan Google.');
+    }
+
+    public function confirmMerge(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'password' => ['required', 'string'],
+        ]);
+
+        $pending = $request->session()->get('pending_social_merge');
+        if (! is_array($pending) || empty($pending['user_id'])) {
+            return redirect()->route('login')->withErrors(['login' => 'Tidak ada permintaan penggabungan akun yang aktif.']);
+        }
+
+        $user = User::query()->findOrFail((int) $pending['user_id']);
+        if (! $user->password || ! Hash::check($validated['password'], $user->password)) {
+            return back()->withErrors(['password' => 'Kata sandi akun lama tidak sesuai.']);
+        }
+
+        $request->session()->forget('pending_social_merge');
+
+        SocialIdentity::query()->create([
+            'user_id' => $user->id,
+            'provider' => $pending['provider'],
+            'provider_user_id' => $pending['provider_user_id'],
+            'provider_email' => $pending['provider_email'],
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('home')->with('status', 'Akun Google berhasil digabungkan setelah verifikasi sandi.');
     }
 
     public function unlink(Request $request, SocialIdentity $socialIdentity): RedirectResponse

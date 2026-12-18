@@ -1,0 +1,11 @@
+# Changelog REPARA (Fitur #166)
+
+## [v1.0.0] - 2026-12-18
+### Added
+- **Minggu 10:** Scaffold Laravel 13, sistem desain Bootstrap 5 (Sass + Vite), ERD & Kamus Data 13 tabel inti, autentikasi dasar, `EnsurePermission`, CRUD Merek, `AiGateway` (`FakeAiClient`).
+- **Minggu 11:** Lockout 5 gagal login, `login_histories`, verifikasi email, OAuth Google, soft-delete restore, transaksi kepala-rincian `service_requests`, `sp_next_doc_number`, trigger total, mutasi stok, `fn_valid_imei`/`fn_valid_phone`, `audit_logs` append-only, unggah berkas aman, notifikasi in-app, REST API `/api/v1`.
+- **Minggu 12:** `sp_setujui_estimasi`, `fn_hitung_biaya`, trigger audit otomatis, CTE rekursif kategori & peran, reset sandi token hash, sesi `expires_at`, kuota & masking AI, ringkasan AI, versi harga, impor CSV, laporan view, `LoadTestSeeder` 50.000 baris, kunci API, `email_outbox`, cache Nominatim, preferensi notifikasi, cetak bukti servis.
+- **Minggu 13:** `status_transitions`, trigger penjaga stok & status, `sp_ajukan_servis`, `sp_buat_estimasi`, `sp_alokasi_stok_savepoint`, 2FA OTP, persetujuan hak 2 admin, webhook pembayaran HMAC + `sp_catat_pembayaran`, asisten AI kontekstual, laporan window function & perbandingan periode, komentar & aktivitas, indeks komposit `EXPLAIN`, rate limit `429`.
+- **Minggu 14:** Akun DB berlapis (`repara_app`, `repara_report`, `repara_audit`), hak sementara `valid_until`, multi-organisasi, pemisahan tugas `trg_estimates_bu_separation_of_duty`, `sp_batalkan_servis`, `sp_retur_servis`, `ev_lepas_penahanan_stok`, tabel silang, `QueryCacheService`, `AiSafeQueryService`, `AiToolRouterService`, webhook keluar HMAC, versi lampiran kuota 50 MB, dokumentasi API.
+- **Minggu 15:** Penutupan periode `accounting_periods` + `sp_tutup_periode`, `summary_daily_revenue` + `ev_rekap_harian`, kursor `sp_hitung_biaya_penitipan`, rantai hash `audit_logs`, `security_alerts`, masking & ekspor data pribadi, evaluasi AI 30 kasus, API `/api/v2`, uji E2E, rencana uji & pemeriksaan mandiri OWASP Top 10.
+- **Minggu 16:** Verifikasi backup `mysqldump` ke `repara_restore`, panduan PITR binlog, arsitektur & DRP, panduan pengguna per peran, naskah demo, halaman status `/admin/system-status`, dan `ErrorMonitorService`.
