@@ -60,4 +60,34 @@ class User extends Authenticatable
     {
         return $this->hasMany(Device::class);
     }
+
+    public function socialIdentities(): HasMany
+    {
+        return $this->hasMany(SocialIdentity::class);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function allPermissionNames(): array
+    {
+        $activeRoles = $this->roles()
+            ->where(function ($query) {
+                $query->whereNull('user_roles.valid_until')
+                    ->orWhere('user_roles.valid_until', '>', now());
+            })
+            ->with('permissions')
+            ->get();
+
+        return $activeRoles
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('name'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->allPermissionNames(), true);
+    }
 }

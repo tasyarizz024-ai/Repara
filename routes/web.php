@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -13,9 +15,11 @@ Route::view('/two-factor', 'auth.two-factor')->name('two-factor');
 Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
 Route::view('/reset-password', 'auth.reset-password')->name('password.reset');
 
-// Rute stub khusus sesi tampilan (tanpa logika autentikasi)
-Route::post('/login', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #03)'))->name('login.attempt');
-Route::post('/register', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #01)'))->name('register.store');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.attempt');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+
+// Rute stub untuk alur yang dikerjakan pada minggu berikutnya
 Route::post('/two-factor', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #10)'))->name('two-factor.verify');
 Route::post('/forgot-password', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #07)'))->name('password.email');
 Route::post('/reset-password', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #07)'))->name('password.update');
