@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\AiCallLog;
 use App\Models\User;
 use App\Services\Ai\AiGateway;
+use App\Services\Ai\AiQuotaService;
 use App\Services\Ai\FakeAiClient;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +49,7 @@ class AiGatewayTest extends TestCase
 
     public function test_ai_call_logs_record_failed_invocation(): void
     {
-        $gateway = new AiGateway(new FakeAiClient(shouldFail: true));
+        $gateway = new AiGateway(new FakeAiClient(shouldFail: true), app(AiQuotaService::class));
         $result = $gateway->consult(null, 'Printer tidak menyala');
 
         $this->assertFalse($result['ok']);

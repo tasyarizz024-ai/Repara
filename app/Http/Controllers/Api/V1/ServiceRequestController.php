@@ -16,7 +16,7 @@ class ServiceRequestController extends Controller
     public function index(Request $request): JsonResponse
     {
         $requests = ServiceRequest::query()
-            ->where('customer_id', $request->user()->id)
+            ->visibleTo($request->user())
             ->with('items')
             ->orderByDesc('id')
             ->paginate(15);
@@ -58,7 +58,7 @@ class ServiceRequestController extends Controller
 
     public function show(Request $request, ServiceRequest $serviceRequest): JsonResponse
     {
-        if ($serviceRequest->customer_id !== $request->user()->id && ! $request->user()->hasPermission('admin.view_audit')) {
+        if (! $serviceRequest->isVisibleTo($request->user())) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 

@@ -207,7 +207,7 @@ class Week11AuditApiAndUxTest extends TestCase
 
         $this->actingAs($sari)
             ->getJson("/api/v1/service-requests/{$requestId}")
-            ->assertStatus(403);
+            ->assertStatus(200);
 
         $this->actingAs($budi)
             ->getJson('/api/v1/service-requests/999999')

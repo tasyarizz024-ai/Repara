@@ -161,7 +161,7 @@ Keterangan umum:
 
 ## Ringkasan Aturan `ON DELETE`
 - **`ON DELETE RESTRICT`** dipakai pada seluruh referensi data induk dan kepemilikan penting (`organizations -> users/services`, `roles -> user_roles/roles`, `device_categories -> device_models/problem_types`, `brands -> device_models`, `device_models -> devices`, `users -> devices`, `problem_types -> services`) agar penghapusan induk tidak menghilangkan data anak atau riwayat transaksi secara tidak sengaja.
-- **`ON DELETE CASCADE`** hanya dipakai pada tabel jembatan murni (`role_permissions`) dan penetapan peran pengguna (`user_roles.user_id`) yang tidak memiliki arti jika baris induknya dihapus permanen.
+- **`ON DELETE CASCADE`** hanya dipakai pada tabel jembatan murni (`role_permissions`), penetapan peran pengguna (`user_roles.user_id`), dan kuota turunan (`ai_user_quotas.user_id`) yang tidak memiliki arti jika baris induknya dihapus permanen.
 - **`ON DELETE SET NULL`** dipakai pada kolom jejak pelaku opsional (`users.deactivated_by`, `user_roles.assigned_by`, `ai_call_logs.user_id`) agar catatan audit/log tetap utuh meskipun akun terkait dihapus.
 
 ## Tambahan Minggu 12 — Batch 1
@@ -212,3 +212,42 @@ Keterangan umum:
 - `v_device_category_tree` menampilkan kategori aktif, induk, kedalaman, dan jalur dengan CTE rekursif. Trigger kategori menolak siklus.
 - `v_role_inherited_permissions` menghitung izin langsung dan izin seluruh peran turunan dari `roles.parent_id`; peran pemilik menjadi induk peran teknisi. Trigger peran menolak siklus.
 - Trigger `AFTER INSERT`, `AFTER UPDATE`, dan `AFTER DELETE` pada `service_requests`, `spare_parts`, dan `users` menulis snapshot JSON ke `audit_logs`. Trigger tidak menyimpan sandi atau nomor telepon. `actor_id` berasal dari variabel koneksi `@repara_actor_id` bila tersedia; perubahan langsung di luar prosedur tetap tercatat dengan pelaku `NULL`.
+
+## Tambahan Minggu 12 — Batch 2
+
+### `sessions` (perubahan #09)
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `expires_at` | `TIMESTAMP` | YES | `INDEX` | Batas waktu absolut sesi; handler database menetapkan dan memeriksa kolom ini ketika membaca/menulis sesi |
+
+Handler database tetap memeriksa `last_activity` sesuai umur sesi Laravel. `expires_at` memberi batas eksplisit tambahan. Logout semua perangkat menghapus seluruh baris milik pengguna dan merotasi `users.remember_token` agar cookie ingat-saya lama tidak mengautentikasi ulang.
+
+### 17. `ai_user_quotas`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas kuota harian |
+| `user_id` | `BIGINT UNSIGNED` | NO | `FK -> users.id (ON DELETE CASCADE, ON UPDATE CASCADE)` | Pengguna yang dibatasi |
+| `quota_date` | `DATE` | NO | `UNIQUE(user_id, quota_date)` | Tanggal kuota menurut zona waktu aplikasi |
+| `daily_limit` | `INT UNSIGNED` | NO | `CHECK >= 0` | Batas pemanggilan pada hari tersebut |
+| `used_count` | `INT UNSIGNED` | NO | `DEFAULT 0` | Jumlah slot yang telah dipakai |
+| `created_at` / `updated_at` | `TIMESTAMP` | YES | | Jejak waktu |
+
+### 18. `service_request_assignments`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas penugasan |
+| `organization_id` | `BIGINT UNSIGNED` | NO | `FK -> organizations.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Organisasi pemilik permintaan dan teknisi |
+| `service_request_id` | `BIGINT UNSIGNED` | NO | `FK -> service_requests.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Permintaan yang ditugaskan |
+| `technician_id` | `BIGINT UNSIGNED` | NO | `FK -> users.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Teknisi penerima |
+| `assigned_by` | `BIGINT UNSIGNED` | YES | `FK -> users.id (ON DELETE SET NULL, ON UPDATE CASCADE)` | Pelaku penugasan |
+| `assigned_at` | `TIMESTAMP` | NO | `CURRENT_TIMESTAMP` | Waktu penugasan |
+
+`UNIQUE(service_request_id, technician_id)` mencegah penugasan yang sama berulang, sementara satu permintaan dapat ditangani beberapa teknisi. Trigger database menolak penugasan bila teknisi bukan anggota peran `mitra_teknisi` aktif atau organisasi teknisi berbeda dari organisasi permintaan. Scope API memberi owner seluruh permintaan organisasinya dan teknisi hanya permintaan yang tercantum pada tabel ini.
+
+Kuota default berasal dari `AI_DAILY_QUOTA` (20). Gateway membuat/mengunci baris per user dan tanggal sebelum memanggil client AI; permintaan yang habis dicatat sebagai `quota_exceeded` tanpa menghubungi penyedia. Perubahan batas oleh admin dicatat ke `activity_logs`.
+
+### Perilaku keamanan Batch 2
+- Broker reset kata sandi Laravel menyimpan hash token di `password_reset_tokens`, memakai token acak 64 karakter, expiry 30 menit, dan konsumsi sekali.
+- Linking Google memakai state OAuth terpisah agar callback tetap pada pengguna yang masuk. Unlink memeriksa kepemilikan dan menolak melepas metode masuk sosial terakhir bila akun tidak memiliki sandi.
+- `AiGateway` mengganti nama, email, nomor HP, dan IMEI dengan placeholder sebelum pemanggilan. Respons yang akan disimpan di `ai_call_logs` tetap tersamarkan; placeholder dipulihkan hanya pada respons yang dikembalikan kepada pemanggil.
+- `ServiceRequest::visibleTo` membatasi customer berdasarkan `customer_id`, mitra owner berdasarkan `organization_id`, dan teknisi berdasarkan assignment aktif di organisasi yang sama.

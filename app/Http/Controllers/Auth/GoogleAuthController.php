@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\SocialIdentity;
 use App\Models\User;
@@ -32,6 +33,20 @@ class GoogleAuthController extends Controller
         ]);
     }
 
+    public function link(Request $request): RedirectResponse
+    {
+        $state = Str::random(32);
+        $request->session()->put('oauth_google_link_state', $state);
+
+        return redirect()->route('auth.google.callback', [
+            'state' => $state,
+            'code' => 'demo-google-code',
+            'email' => 'google.pelanggan@repara.local',
+            'name' => 'Pelanggan Google',
+            'sub' => 'google-sub-demo-001',
+        ]);
+    }
+
     public function callback(Request $request): RedirectResponse
     {
         if ($request->filled('error')) {
@@ -40,7 +55,10 @@ class GoogleAuthController extends Controller
                 ->withErrors(['login' => 'Masuk dengan Google dibatalkan atau gagal di sisi penyedia.']);
         }
 
-        $expectedState = $request->session()->pull('oauth_google_state');
+        $linking = $request->session()->has('oauth_google_link_state');
+        $expectedState = $linking
+            ? $request->session()->pull('oauth_google_link_state')
+            : $request->session()->pull('oauth_google_state');
         if (! $expectedState || $request->string('state')->toString() !== $expectedState) {
             return redirect()
                 ->route('login')
@@ -55,6 +73,10 @@ class GoogleAuthController extends Controller
             return redirect()
                 ->route('login')
                 ->withErrors(['login' => 'Data akun Google tidak lengkap.']);
+        }
+
+        if ($linking) {
+            return $this->completeLink($request, $providerUserId, $email);
         }
 
         $user = DB::transaction(function () use ($providerUserId, $email, $name): User {
@@ -101,5 +123,88 @@ class GoogleAuthController extends Controller
         $target = Route::has('demo.customer') ? route('demo.customer') : route('home');
 
         return redirect()->to($target)->with('status', 'Berhasil masuk dengan Google.');
+    }
+
+    public function unlink(Request $request, SocialIdentity $socialIdentity): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($socialIdentity->user_id === $user->id, 403);
+
+        if ($user->password === null && $user->socialIdentities()->count() <= 1) {
+            return back()->withErrors([
+                'social' => 'Tambahkan kata sandi atau tautkan metode masuk lain sebelum melepas akun sosial terakhir.',
+            ]);
+        }
+
+        DB::transaction(function () use ($socialIdentity, $user): void {
+            $provider = $socialIdentity->provider;
+            $socialIdentity->delete();
+
+            ActivityLog::query()->create([
+                'user_id' => $user->id,
+                'page' => '/account/social-identities',
+                'action' => 'social_identity_unlinked',
+                'metadata' => ['provider' => $provider],
+                'created_at' => now(),
+            ]);
+        });
+
+        return back()->with('status', 'Akun sosial berhasil dilepas.');
+    }
+
+    private function completeLink(Request $request, string $providerUserId, string $email): RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return redirect()->route('login')->withErrors([
+                'login' => 'Masuk kembali sebelum menautkan akun sosial.',
+            ]);
+        }
+
+        $linked = DB::transaction(function () use ($user, $providerUserId, $email): bool {
+            $identity = SocialIdentity::query()
+                ->where('provider', 'google')
+                ->where('provider_user_id', $providerUserId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($identity && $identity->user_id !== $user->id) {
+                return false;
+            }
+
+            $existingProvider = $user->socialIdentities()
+                ->where('provider', 'google')
+                ->first();
+            if ($existingProvider && $existingProvider->provider_user_id !== $providerUserId) {
+                return false;
+            }
+
+            if (! $identity) {
+                SocialIdentity::query()->create([
+                    'user_id' => $user->id,
+                    'provider' => 'google',
+                    'provider_user_id' => $providerUserId,
+                    'provider_email' => $email,
+                ]);
+
+                ActivityLog::query()->create([
+                    'user_id' => $user->id,
+                    'page' => '/account/social-identities',
+                    'action' => 'social_identity_linked',
+                    'metadata' => ['provider' => 'google'],
+                    'created_at' => now(),
+                ]);
+            }
+
+            return true;
+        });
+
+        if (! $linked) {
+            return redirect()->route('home')->withErrors([
+                'social' => 'Akun Google sudah tertaut ke akun lain atau akun ini sudah memiliki identitas Google.',
+            ]);
+        }
+
+        return redirect()->route('home')->with('status', 'Akun Google berhasil ditautkan.');
     }
 }

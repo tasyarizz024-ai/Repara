@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AccountSecurityController;
+use App\Http\Controllers\Admin\AiQuotaController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +23,7 @@ Route::view('/login', 'auth.login')->name('login');
 Route::view('/register', 'auth.register')->name('register');
 Route::view('/two-factor', 'auth.two-factor')->name('two-factor');
 Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
-Route::view('/reset-password', 'auth.reset-password')->name('password.reset');
+Route::get('/reset-password', [PasswordResetController::class, 'create'])->name('password.reset');
 
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.attempt');
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -36,9 +38,12 @@ Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('aut
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/account/social/google/link', [GoogleAuthController::class, 'link'])->name('account.social.google.link');
+    Route::delete('/account/social-identities/{socialIdentity}', [GoogleAuthController::class, 'unlink'])->name('account.social-identities.unlink');
     Route::post('/ai/consult', [AiConsultController::class, 'store'])->name('ai.consult');
     Route::get('/account/login-histories', [AccountSecurityController::class, 'loginHistories'])->name('account.login-histories');
     Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->name('account.password.update');
+    Route::post('/account/sessions/logout-all', [AccountSecurityController::class, 'logoutAllSessions'])->name('account.sessions.logout-all');
     Route::post('/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
     Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -50,6 +55,9 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {
+    Route::post('/ai/quotas', [AiQuotaController::class, 'update'])
+        ->middleware('permission:admin.manage_ai_quotas')
+        ->name('ai.quotas.update');
     Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
     Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
@@ -60,8 +68,8 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
 
 // Rute stub untuk alur yang dikerjakan pada minggu berikutnya
 Route::post('/two-factor', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #10)'))->name('two-factor.verify');
-Route::post('/forgot-password', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #07)'))->name('password.email');
-Route::post('/reset-password', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #07)'))->name('password.update');
+Route::post('/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:3,1')->name('password.email');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 
 if (app()->isLocal()) {
     Route::view('/demo/pelanggan', 'demo.customer-dashboard')->name('demo.customer');

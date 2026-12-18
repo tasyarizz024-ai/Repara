@@ -18,10 +18,14 @@ class AiConsultController extends Controller
 
         $result = $gateway->consult($request->user(), $validated['prompt'], 'troubleshoot');
 
+        $status = $result['ok']
+            ? 200
+            : ($result['log']->status === 'quota_exceeded' ? 429 : 503);
+
         return response()->json([
             'ok' => $result['ok'],
             'reply' => $result['reply'],
             'disclaimer' => $result['disclaimer'],
-        ], $result['ok'] ? 200 : 503);
+        ], $status);
     }
 }

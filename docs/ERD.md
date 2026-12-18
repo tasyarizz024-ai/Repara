@@ -195,9 +195,12 @@ Relasi transaksi tambahan yang dibuat setelah ERD awal:
 erDiagram
     service_requests ||--o{ estimates : "memiliki versi estimasi"
     service_requests ||--o{ service_status_history : "memiliki riwayat status"
+    service_requests ||--o{ service_request_assignments : "ditugaskan ke teknisi"
     estimates ||--o{ stock_reservations : "menahan stok"
     service_request_items ||--o{ stock_reservations : "asal kebutuhan suku cadang"
     spare_parts ||--o{ stock_reservations : "dicadangkan"
+    users ||--o{ ai_user_quotas : "memiliki kuota harian"
+    users ||--o{ service_request_assignments : "menerima penugasan"
     users ||--o{ estimates : "membuat dan menyetujui"
     users ||--o{ service_status_history : "mengubah status"
 ```
