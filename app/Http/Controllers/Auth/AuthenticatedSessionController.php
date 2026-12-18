@@ -11,11 +11,11 @@ use App\Models\LoginHistory;
 use App\Models\TwoFactorCode;
 use App\Models\User;
 use App\Services\EmailOutboxService;
+use App\Support\RoleRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Route;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -111,9 +111,7 @@ class AuthenticatedSessionController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        $fallback = Route::has('demo.customer') ? route('demo.customer') : route('home');
-
-        return redirect()->intended($fallback)->with('status', 'Berhasil masuk ke REPARA.');
+        return redirect()->intended(RoleRedirect::pathFor($user))->with('status', 'Berhasil masuk ke REPARA.');
     }
 
     public function destroy(Request $request): RedirectResponse

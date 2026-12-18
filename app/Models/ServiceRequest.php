@@ -46,6 +46,11 @@ class ServiceRequest extends Model
         return $this->belongsTo(Device::class);
     }
 
+    public function problemType(): BelongsTo
+    {
+        return $this->belongsTo(ProblemType::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(ServiceRequestItem::class);

@@ -24,12 +24,20 @@
             <div class="fw-semibold small">{{ $name }}</div>
             <div class="small text-secondary-repara">{{ $role }}</div>
         </li>
-        @if (Route::has('demo.customer'))
-            <li><a class="dropdown-item" href="{{ route('demo.customer') }}">Demo Pelanggan</a></li>
-            <li><a class="dropdown-item" href="{{ route('demo.partner') }}">Demo Mitra</a></li>
-            <li><a class="dropdown-item" href="{{ route('demo.admin') }}">Demo Admin</a></li>
+        @auth
+            <li><a class="dropdown-item" href="{{ \App\Support\RoleRedirect::pathFor(auth()->user()) }}">Dashboard Saya</a></li>
+            <li><a class="dropdown-item" href="{{ route('account.login-histories') }}">Keamanan & Sandi</a></li>
+            <li><a class="dropdown-item" href="{{ route('account.api-keys.index') }}">Kunci API</a></li>
             <li><hr class="dropdown-divider"></li>
-        @endif
-        <li><a class="dropdown-item" href="{{ route('home') }}">Kembali ke Beranda</a></li>
+            <li>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="dropdown-item text-danger">Keluar</button>
+                </form>
+            </li>
+        @else
+            <li><a class="dropdown-item" href="{{ route('login') }}">Masuk</a></li>
+            <li><a class="dropdown-item" href="{{ route('home') }}">Kembali ke Beranda</a></li>
+        @endauth
     </ul>
 </div>

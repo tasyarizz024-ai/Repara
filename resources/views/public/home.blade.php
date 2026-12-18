@@ -17,7 +17,7 @@
                     Konsultasikan gejala perangkat Anda, bandingkan estimasi mitra terdekat, dan pantau perbaikan sampai tuntas.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <x-ui.button variant="primary" size="lg" :href="Route::has('demo.customer') ? route('demo.customer') : '#cara-kerja'">
+                    <x-ui.button variant="primary" size="lg" :href="route('customer.ai.index')">
                         <i class="bi bi-chat-dots" aria-hidden="true"></i>
                         <span>Tanya AI soal kerusakan</span>
                     </x-ui.button>

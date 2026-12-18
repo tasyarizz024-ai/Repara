@@ -7,10 +7,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\TwoFactorCode;
 use App\Models\User;
+use App\Support\RoleRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 
 class TwoFactorController extends Controller
 {
@@ -46,8 +46,6 @@ class TwoFactorController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
-        $fallback = Route::has('demo.customer') ? route('demo.customer') : route('home');
-
-        return redirect()->intended($fallback)->with('status', 'Verifikasi dua langkah berhasil.');
+        return redirect()->intended(RoleRedirect::pathFor($user))->with('status', 'Verifikasi dua langkah berhasil.');
     }
 }

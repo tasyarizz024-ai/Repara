@@ -5,7 +5,18 @@
 ])
 
 @php
-    $notifications = \App\Support\DemoData::notifications();
+    $notifications = auth()->check()
+        ? \App\Models\AppNotification::query()
+            ->where('user_id', auth()->id())
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get()
+            ->map(fn ($n) => [
+                'title' => $n->title,
+                'detail' => $n->body,
+                'time' => $n->created_at?->diffForHumans() ?? '-',
+            ])->all()
+        : \App\Support\DemoData::notifications();
 @endphp
 
 <header class="repara-topbar d-flex align-items-center justify-content-between gap-3">
