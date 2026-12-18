@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\Admin\AiQuotaController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\ServiceVersionController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
 use App\Http\Controllers\AttachmentController;
@@ -64,6 +65,9 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
     Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
     Route::post('/brands/{id}/restore', [BrandController::class, 'restore'])->name('brands.restore');
     Route::post('/users/{user}/toggle-status', [UserStatusController::class, 'toggle'])->name('users.toggle-status');
+    Route::get('/services/{service}/versions', [ServiceVersionController::class, 'index'])->name('services.versions.index');
+    Route::post('/services/{service}/versions/{masterVersion}/restore', [ServiceVersionController::class, 'restore'])
+        ->name('services.versions.restore');
 });
 
 // Rute stub untuk alur yang dikerjakan pada minggu berikutnya

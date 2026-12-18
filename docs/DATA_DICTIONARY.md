@@ -244,6 +244,18 @@ Handler database tetap memeriksa `last_activity` sesuai umur sesi Laravel. `expi
 
 `UNIQUE(service_request_id, technician_id)` mencegah penugasan yang sama berulang, sementara satu permintaan dapat ditangani beberapa teknisi. Trigger database menolak penugasan bila teknisi bukan anggota peran `mitra_teknisi` aktif atau organisasi teknisi berbeda dari organisasi permintaan. Scope API memberi owner seluruh permintaan organisasinya dan teknisi hanya permintaan yang tercantum pada tabel ini.
 
+### 19. `master_versions`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas snapshot versi |
+| `service_id` | `BIGINT UNSIGNED` | NO | `FK -> services.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Layanan yang berubah; FK menjaga riwayat tidak yatim |
+| `version_number` | `INT UNSIGNED` | NO | `UNIQUE(service_id, version_number)` | Urutan perubahan untuk satu layanan |
+| `changed_by` | `BIGINT UNSIGNED` | YES | `FK -> users.id (ON DELETE SET NULL, ON UPDATE CASCADE)` | Pelaku perubahan bila tersedia |
+| `snapshot` | `JSON` | NO | | Nilai sebelum update, termasuk harga sebagai string DECIMAL |
+| `created_at` | `TIMESTAMP` | NO | `CURRENT_TIMESTAMP` | Waktu snapshot dibuat |
+
+Trigger `trg_services_au_master_versions` menyimpan seluruh keadaan layanan lama sebelum setiap `UPDATE`. Admin dapat membaca snapshot lewat endpoint versi dan memulihkan versi lama; pemulihan sendiri memicu snapshot keadaan yang digantikan sehingga riwayat tetap utuh.
+
 Kuota default berasal dari `AI_DAILY_QUOTA` (20). Gateway membuat/mengunci baris per user dan tanggal sebelum memanggil client AI; permintaan yang habis dicatat sebagai `quota_exceeded` tanpa menghubungi penyedia. Perubahan batas oleh admin dicatat ke `activity_logs`.
 
 ### Perilaku keamanan Batch 2

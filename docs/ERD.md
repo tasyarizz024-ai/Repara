@@ -201,6 +201,8 @@ erDiagram
     spare_parts ||--o{ stock_reservations : "dicadangkan"
     users ||--o{ ai_user_quotas : "memiliki kuota harian"
     users ||--o{ service_request_assignments : "menerima penugasan"
+    services ||--o{ master_versions : "menyimpan versi lama"
+    users ||--o{ master_versions : "mengubah layanan"
     users ||--o{ estimates : "membuat dan menyetujui"
     users ||--o{ service_status_history : "mengubah status"
 ```
