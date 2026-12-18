@@ -1,0 +1,111 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--bg-0);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    position: relative;
+}
+
+// Lapisan latar belakang tetap dengan gradien buram cyan/biru dan kisi tipis
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--bg-0);
+    background-image:
+        radial-gradient(680px circle at 12% 10%, rgba(34, 211, 238, 0.16), transparent 60%),
+        radial-gradient(760px circle at 88% 88%, rgba(59, 130, 246, 0.14), transparent 62%),
+        radial-gradient(520px circle at 52% 45%, rgba(10, 15, 28, 0.85), transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: auto, auto, auto, 48px 48px, 48px 48px;
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-display {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+.text-secondary-repara {
+    color: var(--text-secondary) !important;
+}
+
+// Skip link aksesibilitas
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 2000;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-1);
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition: top var(--motion-micro) var(--motion-ease);
+
+    &:focus {
+        top: 16px;
+    }
+}
+
+// Fokus papan ketik selalu terlihat
+:focus-visible {
+    outline: 2px solid var(--accent-1);
+    outline-offset: 2px;
+}
+
+a,
+button,
+summary,
+select,
+[role="button"] {
+    cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+// Target sentuh minimal 44px untuk kontrol utama
+.btn,
+.nav-link,
+.page-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-sm {
+    min-height: 38px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

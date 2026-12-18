@@ -1,0 +1,46 @@
+.text-accent {
+    color: var(--accent-1) !important;
+}
+
+.border-glass {
+    border-color: var(--border-glass) !important;
+}
+
+.border-glass-strong {
+    border-color: var(--border-glass-strong) !important;
+}
+
+.radius-sm {
+    border-radius: var(--radius-sm) !important;
+}
+
+.radius-md {
+    border-radius: var(--radius-md) !important;
+}
+
+.radius-lg {
+    border-radius: var(--radius-lg) !important;
+}
+
+.min-tap {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.chart-canvas-wrap {
+    position: relative;
+    min-height: 260px;
+    width: 100%;
+}
+
+.h-skeleton-sm {
+    height: 14px;
+}
+
+.h-skeleton-md {
+    height: 22px;
+}
+
+.h-skeleton-lg {
+    height: 56px;
+}

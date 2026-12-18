@@ -1,0 +1,78 @@
+.glass-surface {
+    background: var(--bg-solid);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--highlight-top);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .glass-surface {
+        background: var(--glass-1);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+}
+
+.glass-card {
+    background: var(--bg-solid);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    box-shadow: var(--highlight-top);
+    padding: 20px;
+    transition:
+        transform var(--motion-micro) var(--motion-ease),
+        border-color var(--motion-micro) var(--motion-ease),
+        background-color var(--motion-micro) var(--motion-ease);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .glass-card {
+        background: var(--glass-1);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+}
+
+.glass-card--interactive {
+    &:hover {
+        transform: translateY(-2px);
+        background: var(--glass-2);
+        border-color: var(--border-glass-strong);
+    }
+
+    &:active {
+        background: var(--glass-3);
+    }
+}
+
+.glass-card--highlight {
+    border-color: rgba(34, 211, 238, 0.36);
+    box-shadow: var(--highlight-top), var(--accent-glow);
+}
+
+.glass-navbar {
+    background: rgba(10, 15, 28, 0.92);
+    border-bottom: 1px solid var(--border-glass);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .glass-navbar {
+        background: rgba(10, 15, 28, 0.72);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+}
+
+.glass-panel-elevated {
+    background: rgba(15, 22, 38, 0.96);
+    border: 1px solid var(--border-glass-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--highlight-top), 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .glass-panel-elevated {
+        background: rgba(15, 22, 38, 0.86);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+}

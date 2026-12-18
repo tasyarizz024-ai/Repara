@@ -1,0 +1,456 @@
+// Tombol utama dan varian
+.btn-repara-primary {
+    background: var(--accent-gradient);
+    color: var(--accent-ink);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--accent-glow);
+    transition:
+        transform var(--motion-micro) var(--motion-ease),
+        filter var(--motion-micro) var(--motion-ease);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--accent-ink);
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+.btn-repara-secondary {
+    background: var(--glass-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border-glass-strong);
+    border-radius: var(--radius-sm);
+    transition:
+        background-color var(--motion-micro) var(--motion-ease),
+        border-color var(--motion-micro) var(--motion-ease);
+
+    &:hover,
+    &:focus-visible {
+        background: var(--glass-3);
+        color: var(--text-primary);
+        border-color: rgba(34, 211, 238, 0.4);
+    }
+}
+
+.btn-repara-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    &:hover,
+    &:focus-visible {
+        background: var(--glass-2);
+        color: var(--text-primary);
+    }
+}
+
+.btn-repara-danger {
+    background: rgba(251, 113, 133, 0.14);
+    color: #FDA4AF;
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    border-radius: var(--radius-sm);
+
+    &:hover,
+    &:focus-visible {
+        background: rgba(251, 113, 133, 0.24);
+        color: #FFE4E6;
+        border-color: #FB7185;
+    }
+}
+
+// Lencana status pesanan
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.status-badge--info {
+    background: rgba(34, 211, 238, 0.14);
+    color: #67E8F9;
+    border-color: rgba(34, 211, 238, 0.35);
+}
+
+.status-badge--warning {
+    background: rgba(251, 191, 36, 0.14);
+    color: #FDE68A;
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+.status-badge--success {
+    background: rgba(52, 211, 153, 0.14);
+    color: #6EE7B7;
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+.status-badge--danger {
+    background: rgba(251, 113, 133, 0.14);
+    color: #FDA4AF;
+    border-color: rgba(251, 113, 133, 0.35);
+}
+
+.status-badge--neutral {
+    background: rgba(154, 169, 194, 0.14);
+    color: #CBD5E1;
+    border-color: rgba(154, 169, 194, 0.3);
+}
+
+// Form dan input
+.repara-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .repara-input-icon {
+        position: absolute;
+        left: 14px;
+        color: var(--text-secondary);
+        pointer-events: none;
+    }
+
+    .form-control.has-icon {
+        padding-left: 42px;
+    }
+
+    .form-control.has-toggle {
+        padding-right: 48px;
+    }
+
+    .repara-toggle-btn {
+        position: absolute;
+        right: 4px;
+        min-width: 40px;
+        min-height: 38px;
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        border-radius: var(--radius-sm);
+
+        &:hover {
+            color: var(--text-primary);
+            background: var(--glass-2);
+        }
+    }
+}
+
+// Input OTP 6 kotak
+.otp-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(44px, 56px));
+    gap: 8px;
+    justify-content: start;
+}
+
+.otp-box {
+    height: 54px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    background: var(--glass-2);
+    border: 1px solid var(--border-glass-strong);
+    color: var(--text-primary);
+
+    &:focus {
+        background: var(--glass-3);
+        border-color: var(--accent-1);
+        box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35);
+    }
+}
+
+// Aturan sandi
+.password-rules {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-secondary);
+        transition: color var(--motion-micro) var(--motion-ease);
+
+        &.is-met {
+            color: var(--status-success);
+        }
+    }
+}
+
+// Tabel dalam wadah gulir
+.table-scroll-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+}
+
+.repara-table {
+    margin-bottom: 0;
+
+    thead th {
+        position: sticky;
+        top: 0;
+        background: rgba(10, 15, 28, 0.94);
+        color: var(--text-secondary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid var(--border-glass-strong);
+        padding: 12px 16px;
+        white-space: nowrap;
+    }
+
+    tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-glass);
+    }
+}
+
+// Stepper status pesanan
+.repara-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    .repara-step {
+        flex: 1 1 140px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background: var(--glass-1);
+        border: 1px solid var(--border-glass);
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+
+        &.is-done {
+            border-color: rgba(52, 211, 153, 0.35);
+            color: var(--text-primary);
+        }
+
+        &.is-current {
+            border-color: rgba(34, 211, 238, 0.45);
+            background: rgba(34, 211, 238, 0.08);
+            color: var(--text-primary);
+            box-shadow: var(--accent-glow);
+        }
+    }
+
+    .repara-step-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: var(--glass-2);
+        flex-shrink: 0;
+    }
+}
+
+// Timeline riwayat status
+.repara-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 11px;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        background: var(--border-glass-strong);
+    }
+
+    .repara-timeline-item {
+        position: relative;
+        padding-left: 36px;
+        padding-bottom: 18px;
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+    }
+
+    .repara-timeline-marker {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--bg-1);
+        border: 2px solid var(--accent-1);
+    }
+}
+
+// Avatar inisial
+.avatar-initials {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-gradient);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+// Gelembung chat AI
+.chat-bubble {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-glass);
+    max-width: 100%;
+}
+
+.chat-bubble--user {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(59, 130, 246, 0.35);
+    margin-left: auto;
+}
+
+.chat-bubble--ai {
+    background: var(--glass-2);
+    border-color: rgba(34, 211, 238, 0.28);
+}
+
+// Skeleton loading
+.skeleton-block {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.11) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    border-radius: 8px;
+    animation: repara-shimmer 1.6s infinite linear;
+}
+
+@keyframes repara-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+// Toast stack
+.toast-stack {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(380px, calc(100vw - 32px));
+}
+
+// Shell aplikasi dengan sidebar
+.repara-app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.repara-sidebar {
+    width: 268px;
+    flex-shrink: 0;
+    background: rgba(10, 15, 28, 0.88);
+    border-right: 1px solid var(--border-glass);
+    padding: 20px 16px;
+    transition: width var(--motion-panel) var(--motion-ease);
+
+    .repara-nav-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition:
+            background-color var(--motion-micro) var(--motion-ease),
+            color var(--motion-micro) var(--motion-ease);
+
+        &:hover {
+            background: var(--glass-2);
+            color: var(--text-primary);
+        }
+
+        &.is-active {
+            background: rgba(34, 211, 238, 0.14);
+            color: var(--text-primary);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+        }
+
+        &[aria-disabled="true"] {
+            opacity: 0.62;
+        }
+    }
+}
+
+.repara-app-shell.is-sidebar-collapsed .repara-sidebar {
+    width: 82px;
+
+    .repara-sidebar-label,
+    .repara-sidebar-badge,
+    .repara-sidebar-section {
+        display: none;
+    }
+}
+
+.repara-app-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.repara-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: rgba(10, 15, 28, 0.82);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 12px 20px;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .repara-topbar {
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+}

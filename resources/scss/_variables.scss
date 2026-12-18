@@ -1,0 +1,103 @@
+:root,
+[data-bs-theme="dark"] {
+    --bg-0: #05070D;
+    --bg-1: #0A0F1C;
+    --bg-solid: rgba(15, 22, 38, 0.92);
+
+    --glass-1: rgba(255, 255, 255, 0.04);
+    --glass-2: rgba(255, 255, 255, 0.07);
+    --glass-3: rgba(255, 255, 255, 0.11);
+
+    --border-glass: rgba(255, 255, 255, 0.10);
+    --border-glass-strong: rgba(255, 255, 255, 0.18);
+    --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    --text-primary: #E8EEF8;
+    --text-secondary: #9AA9C2;
+
+    --accent-1: #22D3EE;
+    --accent-2: #3B82F6;
+    --accent-gradient: linear-gradient(135deg, #22D3EE 0%, #3B82F6 100%);
+    --accent-ink: #04101C;
+    --accent-glow: 0 12px 32px -8px rgba(34, 211, 238, 0.28);
+
+    --status-success: #34D399;
+    --status-warning: #FBBF24;
+    --status-danger: #FB7185;
+    --status-info: #22D3EE;
+
+    --radius-sm: 14px;
+    --radius-md: 20px;
+    --radius-lg: 28px;
+
+    --motion-micro: 150ms;
+    --motion-panel: 250ms;
+    --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --font-display: 'Sora Variable', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+}
+
+// Override variabel Bootstrap 5 sebelum diimpor
+$body-bg: #05070D;
+$body-color: #E8EEF8;
+$body-secondary-color: #9AA9C2;
+
+$primary: #22D3EE;
+$secondary: #3B82F6;
+$success: #34D399;
+$warning: #FBBF24;
+$danger: #FB7185;
+$info: #22D3EE;
+$dark: #0A0F1C;
+
+$border-radius: 14px;
+$border-radius-sm: 14px;
+$border-radius-lg: 20px;
+$border-radius-xl: 28px;
+
+$font-family-sans-serif: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+$font-family-monospace: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+$headings-font-family: 'Sora Variable', system-ui, -apple-system, sans-serif;
+$headings-font-weight: 600;
+
+$link-color: #22D3EE;
+$link-hover-color: #67E8F9;
+
+$border-color: rgba(255, 255, 255, 0.10);
+$input-bg: rgba(255, 255, 255, 0.05);
+$input-color: #E8EEF8;
+$input-placeholder-color: #9AA9C2;
+$input-border-color: rgba(255, 255, 255, 0.14);
+$input-focus-bg: rgba(255, 255, 255, 0.08);
+$input-focus-color: #E8EEF8;
+$input-focus-border-color: #22D3EE;
+$input-focus-box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35);
+
+$card-bg: rgba(255, 255, 255, 0.04);
+$card-border-color: rgba(255, 255, 255, 0.10);
+
+$modal-content-bg: rgba(15, 22, 38, 0.96);
+$modal-content-border-color: rgba(255, 255, 255, 0.16);
+$modal-header-border-color: rgba(255, 255, 255, 0.10);
+$modal-footer-border-color: rgba(255, 255, 255, 0.10);
+
+$dropdown-bg: rgba(15, 22, 38, 0.96);
+$dropdown-border-color: rgba(255, 255, 255, 0.16);
+$dropdown-link-color: #E8EEF8;
+$dropdown-link-hover-color: #E8EEF8;
+$dropdown-link-hover-bg: rgba(255, 255, 255, 0.08);
+$dropdown-divider-bg: rgba(255, 255, 255, 0.10);
+
+$offcanvas-bg-color: rgba(10, 15, 28, 0.97);
+$offcanvas-color: #E8EEF8;
+$offcanvas-border-color: rgba(255, 255, 255, 0.12);
+
+$table-color: #E8EEF8;
+$table-bg: transparent;
+$table-border-color: rgba(255, 255, 255, 0.10);
+$table-hover-bg: rgba(255, 255, 255, 0.05);
+
+$tooltip-bg: #0F172A;
+$tooltip-color: #E8EEF8;

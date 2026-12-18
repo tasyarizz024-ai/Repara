@@ -1,0 +1,14 @@
+@import '@fontsource-variable/sora';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+@import 'variables';
+@import 'bootstrap/scss/bootstrap';
+
+@import 'base';
+@import 'glass';
+@import 'components';
+@import 'utilities';
+@import 'pages/home';
+@import 'pages/auth';

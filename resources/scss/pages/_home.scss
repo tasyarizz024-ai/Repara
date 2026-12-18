@@ -1,0 +1,48 @@
+.home-hero-visual {
+    position: relative;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(160deg, rgba(34, 211, 238, 0.08), rgba(59, 130, 246, 0.05));
+    border: 1px solid var(--border-glass-strong);
+}
+
+.home-floating-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(15, 22, 38, 0.92);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+    font-size: 0.8125rem;
+}
+
+.filter-chip {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-glass-strong);
+    background: var(--glass-1);
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition:
+        background-color var(--motion-micro) var(--motion-ease),
+        color var(--motion-micro) var(--motion-ease),
+        border-color var(--motion-micro) var(--motion-ease);
+
+    &:hover {
+        background: var(--glass-2);
+        color: var(--text-primary);
+    }
+
+    &.is-selected {
+        background: rgba(34, 211, 238, 0.16);
+        border-color: var(--accent-1);
+        color: var(--text-primary);
+    }
+}
+
+.step-strip-item {
+    border-left: 2px solid rgba(34, 211, 238, 0.35);
+    padding-left: 16px;
+}

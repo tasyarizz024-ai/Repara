@@ -1,0 +1,21 @@
+.auth-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 24px 0;
+}
+
+.auth-brand-panel {
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    background:
+        radial-gradient(360px circle at 15% 15%, rgba(34, 211, 238, 0.16), transparent 65%),
+        var(--glass-1);
+    border: 1px solid var(--border-glass-strong);
+    box-shadow: var(--highlight-top);
+}
+
+.auth-form-panel {
+    border-radius: var(--radius-lg);
+    padding: 32px;
+}
