@@ -4,4 +4,4 @@
 
 **Hasil:** lulus, 3 test dan 15 assertion. Tiga perubahan harga menghasilkan tiga snapshot sebelum perubahan, endpoint admin menampilkan ketiganya, restore mengembalikan harga versi pertama dan menyimpan snapshot tambahan. Akses customer ditolak; versi layanan lain tidak dapat dipakai untuk restore.
 
-**Gate penuh:** `composer test` lulus, 67 test dan 441 assertion.
+**Gate penuh:** `composer test` lulus, 68 test dan 446 assertion.

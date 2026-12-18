@@ -2,4 +2,4 @@
 
 **Uji:** `Week12SocialIdentityTest` memverifikasi link Google mempertahankan user login dan tercatat, identity yang dimiliki user lain tidak dapat diambil alih, unlink milik user lain ditolak, dan akun OAuth tanpa sandi tidak dapat melepas identity terakhir.
 
-**Gate penuh:** `composer test` lulus, 67 test dan 441 assertion.
+**Gate penuh:** `composer test` lulus, 68 test dan 446 assertion.

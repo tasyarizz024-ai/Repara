@@ -2,4 +2,4 @@
 
 **Uji:** `Week12SessionManagementTest` memastikan handler database menulis `expires_at`, tidak memulihkan payload sesi kedaluwarsa, menghapus hanya sesi pengguna yang meminta logout semua perangkat, mempertahankan sesi pengguna lain, merotasi `remember_token`, dan menolak akses guest.
 
-**Gate penuh:** `composer test` lulus, 67 test dan 441 assertion.
+**Gate penuh:** `composer test` lulus, 68 test dan 446 assertion.
