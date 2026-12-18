@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\SparePartImportController;
 use Illuminate\Support\Facades\Route;
@@ -14,4 +15,8 @@ Route::middleware('auth:web')->prefix('v1')->group(function () {
     Route::get('/service-requests/{serviceRequest}', [ServiceRequestController::class, 'show']);
     Route::post('/spare-parts/import', [SparePartImportController::class, 'store'])
         ->middleware('permission:inventory.manage');
+    Route::middleware('permission:reports.view')->prefix('reports')->group(function (): void {
+        Route::get('/service-requests', [ReportController::class, 'serviceRequests']);
+        Route::get('/dashboard', [ReportController::class, 'dashboard']);
+    });
 });

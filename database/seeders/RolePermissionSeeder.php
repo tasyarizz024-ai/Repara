@@ -49,6 +49,7 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'orders.approve_high_estimate', 'module' => 'orders', 'description' => 'Setujui estimasi di atas ambang'],
             ['name' => 'services.manage', 'module' => 'services', 'description' => 'Kelola layanan dan harga mitra'],
             ['name' => 'inventory.manage', 'module' => 'inventory', 'description' => 'Kelola katalog dan stok suku cadang'],
+            ['name' => 'reports.view', 'module' => 'reports', 'description' => 'Melihat laporan organisasi'],
             ['name' => 'admin.verify_partner', 'module' => 'admin', 'description' => 'Verifikasi mitra baru'],
             ['name' => 'admin.view_audit', 'module' => 'admin', 'description' => 'Lihat log audit dan keamanan'],
             ['name' => 'admin.manage_ai_quotas', 'module' => 'admin', 'description' => 'Mengelola kuota AI harian pengguna'],
@@ -76,6 +77,7 @@ class RolePermissionSeeder extends Seeder
             $permIds['orders.approve_high_estimate'],
             $permIds['services.manage'],
             $permIds['inventory.manage'],
+            $permIds['reports.view'],
         ]);
 
         $admin->permissions()->syncWithoutDetaching([
@@ -83,6 +85,7 @@ class RolePermissionSeeder extends Seeder
             $permIds['admin.verify_partner'],
             $permIds['admin.view_audit'],
             $permIds['admin.manage_ai_quotas'],
+            $permIds['reports.view'],
             $permIds['master.manage'],
         ]);
     }

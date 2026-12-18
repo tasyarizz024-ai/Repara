@@ -280,6 +280,12 @@ Trigger `trg_services_au_master_versions` menyimpan seluruh keadaan layanan lama
 
 Impor memakai header tetap `sku,name,unit,stock_qty,unit_price`. Baris valid diproses terpisah dari baris gagal. SKU existing hanya memperbarui katalog dan harga, bukan stok; SKU baru menambah stok awal lewat `stock_movements`, sehingga berkas yang sama dapat diulang tanpa menambah stok dua kali.
 
+### View laporan Minggu 12
+- `v_service_request_report` menggabungkan permintaan, pelanggan, organisasi, dan agregat rincian; dipakai endpoint laporan dengan rentang tanggal.
+- `v_service_request_recaps` mengelompokkan jumlah dan total nilai per organisasi, bulan, dan status.
+- `v_service_request_rankings` mengelompokkan jumlah/nilai permintaan per organisasi dan bulan; endpoint mengurutkannya berdasarkan jumlah permintaan menurun.
+- `GET /api/v1/reports/dashboard` membaca dua view agregat. Akses laporan memerlukan `reports.view`; pemilik hanya melihat organisasinya dan admin berizin melihat semua organisasi.
+
 Kuota default berasal dari `AI_DAILY_QUOTA` (20). Gateway membuat/mengunci baris per user dan tanggal sebelum memanggil client AI; permintaan yang habis dicatat sebagai `quota_exceeded` tanpa menghubungi penyedia. Perubahan batas oleh admin dicatat ke `activity_logs`.
 
 ### Perilaku keamanan Batch 2
