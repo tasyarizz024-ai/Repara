@@ -25,6 +25,6 @@
     </div>
     <div class="pt-3 border-top border-glass d-flex justify-content-between align-items-center gap-2">
         <span class="font-mono small">{{ $priceRange }}</span>
-        <x-ui.button variant="secondary" size="sm" :href="route('demo.customer')">Lihat profil</x-ui.button>
+        <x-ui.button variant="secondary" size="sm" :href="Route::has('demo.customer') ? route('demo.customer') : '#mitra'">Lihat profil</x-ui.button>
     </div>
 </x-ui.glass-card>

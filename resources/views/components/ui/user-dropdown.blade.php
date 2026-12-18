@@ -24,10 +24,12 @@
             <div class="fw-semibold small">{{ $name }}</div>
             <div class="small text-secondary-repara">{{ $role }}</div>
         </li>
-        <li><a class="dropdown-item" href="{{ route('demo.customer') }}">Demo Pelanggan</a></li>
-        <li><a class="dropdown-item" href="{{ route('demo.partner') }}">Demo Mitra</a></li>
-        <li><a class="dropdown-item" href="{{ route('demo.admin') }}">Demo Admin</a></li>
-        <li><hr class="dropdown-divider"></li>
+        @if (Route::has('demo.customer'))
+            <li><a class="dropdown-item" href="{{ route('demo.customer') }}">Demo Pelanggan</a></li>
+            <li><a class="dropdown-item" href="{{ route('demo.partner') }}">Demo Mitra</a></li>
+            <li><a class="dropdown-item" href="{{ route('demo.admin') }}">Demo Admin</a></li>
+            <li><hr class="dropdown-divider"></li>
+        @endif
         <li><a class="dropdown-item" href="{{ route('home') }}">Kembali ke Beranda</a></li>
     </ul>
 </div>
