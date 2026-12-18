@@ -46,6 +46,7 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'services.manage', 'module' => 'services', 'description' => 'Kelola layanan dan harga mitra'],
             ['name' => 'admin.verify_partner', 'module' => 'admin', 'description' => 'Verifikasi mitra baru'],
             ['name' => 'admin.view_audit', 'module' => 'admin', 'description' => 'Lihat log audit dan keamanan'],
+            ['name' => 'master.manage', 'module' => 'master', 'description' => 'Kelola data induk platform'],
         ];
 
         $permIds = [];
@@ -74,6 +75,7 @@ class RolePermissionSeeder extends Seeder
             $permIds['ai.consult'],
             $permIds['admin.verify_partner'],
             $permIds['admin.view_audit'],
+            $permIds['master.manage'],
         ]);
     }
 }

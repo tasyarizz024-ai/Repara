@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\AiConsultController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +20,17 @@ Route::view('/reset-password', 'auth.reset-password')->name('password.reset');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.attempt');
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+
+Route::middleware(['auth'])->group(function () {
+    Route::post('/ai/consult', [AiConsultController::class, 'store'])->name('ai.consult');
+});
+
+Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
+    Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
+    Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
+    Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
+});
 
 // Rute stub untuk alur yang dikerjakan pada minggu berikutnya
 Route::post('/two-factor', fn (): RedirectResponse => redirect()->back()->with('status', 'Belum diimplementasikan (BACKLOG #10)'))->name('two-factor.verify');

@@ -2,7 +2,13 @@
     'panelId' => 'reparaAiChatDrawer',
 ])
 
-<div class="ai-floating-root" data-ai-widget>
+<div
+    class="ai-floating-root"
+    data-ai-widget
+    @auth
+        data-ai-endpoint="{{ route('ai.consult') }}"
+    @endauth
+>
     <div
         id="{{ $panelId }}"
         class="ai-chat-panel glass-panel-elevated d-none"
@@ -54,6 +60,7 @@
         </div>
 
         <form class="d-flex gap-2 pt-2 border-top border-glass" data-ai-form>
+            @csrf
             <label for="{{ $panelId }}-input" class="visually-hidden">Tulis gejala perangkat</label>
             <input
                 id="{{ $panelId }}-input"

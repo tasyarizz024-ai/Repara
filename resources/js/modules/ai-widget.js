@@ -77,12 +77,36 @@ export function initAiWidget() {
             }
         });
 
-        const submitPrompt = (text) => {
+        const submitPrompt = async (text) => {
             const trimmed = text.trim();
             if (!trimmed) {
                 return;
             }
             appendMessage(messages, 'user', trimmed);
+
+            const endpoint = root.getAttribute('data-ai-endpoint');
+            const csrfInput = form.querySelector('input[name="_token"]');
+
+            if (endpoint && csrfInput) {
+                try {
+                    const res = await window.fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                            'X-CSRF-TOKEN': csrfInput.value,
+                        },
+                        body: JSON.stringify({ prompt: trimmed }),
+                    });
+                    const data = await res.json();
+                    appendMessage(messages, 'ai', data.reply || 'Tidak ada jawaban.');
+                    return;
+                } catch {
+                    appendMessage(messages, 'ai', 'Gagal menghubungi layanan AI. Silakan coba lagi.');
+                    return;
+                }
+            }
+
             const matched = demoReplies.find((item) => item.match.test(trimmed));
             const replyText = matched
                 ? matched.reply
