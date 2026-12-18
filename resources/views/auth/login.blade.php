@@ -7,7 +7,7 @@
 <p class="text-secondary-repara small mb-4">Gunakan email atau nama pengguna Anda.</p>
 
 @if ($errors->any())
-    <x-ui.alert variant="danger" class="mb-3">Email atau kata sandi salah.</x-ui.alert>
+    <x-ui.alert variant="danger" class="mb-3">{{ $errors->first() }}</x-ui.alert>
 @endif
 
 <form method="POST" action="{{ route('login.attempt') }}">
@@ -38,7 +38,7 @@
 
     <div class="d-grid gap-2">
         <x-ui.button type="submit" variant="primary" class="w-100">Masuk</x-ui.button>
-        <x-ui.button type="button" variant="secondary" class="w-100" data-toast-trigger data-toast-message="Login Google disiapkan pada BACKLOG #83." data-toast-variant="info">
+        <x-ui.button variant="secondary" class="w-100" :href="route('auth.google.redirect')">
             <i class="bi bi-google" aria-hidden="true"></i>
             <span>Masuk dengan Google</span>
         </x-ui.button>

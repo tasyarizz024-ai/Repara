@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\LoginHistory;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,17 +26,52 @@ class AuthenticatedSessionController extends Controller
             ->orWhere('username', $login)
             ->first();
 
+        if ($user && $user->locked_until && $user->locked_until->isFuture()) {
+            $this->recordHistory($request, $user, $login, 'locked');
+
+            return back()
+                ->withInput($request->only('login', 'remember'))
+                ->withErrors(['login' => 'Akun dikunci sementara karena terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.']);
+        }
+
+        if ($user && $user->locked_until && $user->locked_until->isPast()) {
+            $user->forceFill(['failed_attempts' => 0, 'locked_until' => null])->save();
+        }
+
         if (! $user || ! $user->password || ! Hash::check($password, $user->password)) {
+            if ($user) {
+                $attempts = $user->failed_attempts + 1;
+                $user->forceFill([
+                    'failed_attempts' => $attempts,
+                    'locked_until' => $attempts >= 5 ? now()->addMinutes(15) : null,
+                ])->save();
+            }
+
+            $this->recordHistory($request, $user, $login, 'failed');
+
             return back()
                 ->withInput($request->only('login', 'remember'))
                 ->withErrors(['login' => 'Email atau kata sandi salah.']);
         }
 
         if ($user->status !== 'active') {
+            $this->recordHistory($request, $user, $login, 'inactive');
+
             return back()
                 ->withInput($request->only('login', 'remember'))
-                ->withErrors(['login' => 'Akun tidak aktif atau sedang dikunci.']);
+                ->withErrors(['login' => 'Akun Anda dinonaktifkan.']);
         }
+
+        if ($user->email_verified_at === null) {
+            $this->recordHistory($request, $user, $login, 'unverified');
+
+            return back()
+                ->withInput($request->only('login', 'remember'))
+                ->withErrors(['login' => 'Email Anda belum diverifikasi. Silakan periksa tautan verifikasi.']);
+        }
+
+        $user->forceFill(['failed_attempts' => 0, 'locked_until' => null])->save();
+        $this->recordHistory($request, $user, $login, 'success');
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
@@ -52,5 +88,17 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')->with('status', 'Anda telah keluar.');
+    }
+
+    private function recordHistory(Request $request, ?User $user, string $identifier, string $result): void
+    {
+        LoginHistory::query()->create([
+            'user_id' => $user?->id,
+            'login_identifier' => mb_substr($identifier, 0, 150),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'result' => $result,
+            'created_at' => now(),
+        ]);
     }
 }

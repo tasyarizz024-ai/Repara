@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
@@ -21,8 +25,18 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('l
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
 
+Route::get('/email/verify/{token}', [EmailVerificationController::class, 'verify'])->name('verification.verify');
+Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+    ->middleware('throttle:3,1')
+    ->name('verification.send');
+
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+
 Route::middleware(['auth'])->group(function () {
     Route::post('/ai/consult', [AiConsultController::class, 'store'])->name('ai.consult');
+    Route::get('/account/login-histories', [AccountSecurityController::class, 'loginHistories'])->name('account.login-histories');
+    Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->name('account.password.update');
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {
@@ -30,6 +44,7 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
     Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
     Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
+    Route::post('/users/{user}/toggle-status', [UserStatusController::class, 'toggle'])->name('users.toggle-status');
 });
 
 // Rute stub untuk alur yang dikerjakan pada minggu berikutnya

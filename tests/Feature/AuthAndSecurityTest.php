@@ -29,9 +29,10 @@ class AuthAndSecurityTest extends TestCase
             'privacy_consent' => '1',
         ]);
 
-        $response->assertRedirect();
-        $this->assertAuthenticated();
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
         $this->assertDatabaseHas('users', ['email' => 'andi@repara.local']);
+        $this->assertDatabaseCount('email_verification_tokens', 1);
 
         auth()->logout();
 
@@ -92,6 +93,7 @@ class AuthAndSecurityTest extends TestCase
             'name' => 'Siti Login',
             'username' => 'sitilogin',
             'email' => 'siti@repara.local',
+            'email_verified_at' => now(),
             'password' => 'Siti#2026',
             'status' => 'active',
         ]);

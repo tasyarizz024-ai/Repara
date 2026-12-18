@@ -20,9 +20,15 @@ use Illuminate\Notifications\Notifiable;
     'name',
     'username',
     'email',
+    'email_verified_at',
     'password',
     'phone',
     'status',
+    'deactivation_reason',
+    'deactivated_by',
+    'deactivated_at',
+    'failed_attempts',
+    'locked_until',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
