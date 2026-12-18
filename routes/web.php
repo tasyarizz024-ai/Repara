@@ -60,6 +60,7 @@ Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('
         ->middleware('permission:admin.manage_ai_quotas')
         ->name('ai.quotas.update');
     Route::get('/brands', [BrandController::class, 'index'])->name('brands.index');
+    Route::get('/brands/export', [BrandController::class, 'export'])->name('brands.export');
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
     Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
     Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');

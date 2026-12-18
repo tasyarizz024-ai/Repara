@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AppNotification;
 use App\Models\LoginHistory;
 use App\Models\SocialIdentity;
 use App\Models\User;
@@ -64,12 +65,17 @@ class Week11AuthSecurityTest extends TestCase
         $user->refresh();
         $this->assertSame(5, $user->failed_attempts);
         $this->assertNotNull($user->locked_until);
+        $this->assertSame(1, AppNotification::query()->where('user_id', $user->id)->where('type', 'security')->count());
+        $securityNotification = AppNotification::query()->where('user_id', $user->id)->firstOrFail();
+        $this->assertStringNotContainsString('Salah#999', $securityNotification->body);
+        $this->assertStringNotContainsString('token', strtolower($securityNotification->body));
 
         $this->post(route('login.attempt'), [
             'login' => 'lock@repara.local',
             'password' => 'Kuat#2026',
         ])->assertSessionHasErrors('login');
         $this->assertGuest();
+        $this->assertSame(1, AppNotification::query()->where('user_id', $user->id)->where('type', 'security')->count());
 
         $user->forceFill(['locked_until' => now()->subMinute()])->save();
 

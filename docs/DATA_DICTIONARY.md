@@ -286,6 +286,9 @@ Impor memakai header tetap `sku,name,unit,stock_qty,unit_price`. Baris valid dip
 - `v_service_request_rankings` mengelompokkan jumlah/nilai permintaan per organisasi dan bulan; endpoint mengurutkannya berdasarkan jumlah permintaan menurun.
 - `GET /api/v1/reports/dashboard` membaca dua view agregat. Akses laporan memerlukan `reports.view`; pemilik hanya melihat organisasinya dan admin berizin melihat semua organisasi.
 
+### `ai_summaries` (fitur #121)
+Menyimpan ringkasan per `service_request_id` dan `source_hash`, dengan unique constraint agar snapshot konten yang sama tidak dibuat ulang. Kolom `is_accurate`, `feedback_by`, dan `feedback_at` merekam penilaian pengguna. Feedback hanya dapat diberikan oleh pengguna yang masih berhak melihat permintaan; setiap penilaian masuk ke `activity_logs`.
+
 Kuota default berasal dari `AI_DAILY_QUOTA` (20). Gateway membuat/mengunci baris per user dan tanggal sebelum memanggil client AI; permintaan yang habis dicatat sebagai `quota_exceeded` tanpa menghubungi penyedia. Perubahan batas oleh admin dicatat ke `activity_logs`.
 
 ### Perilaku keamanan Batch 2

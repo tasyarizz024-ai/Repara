@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\AppNotification;
 use App\Models\LoginHistory;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -45,6 +46,16 @@ class AuthenticatedSessionController extends Controller
                     'failed_attempts' => $attempts,
                     'locked_until' => $attempts >= 5 ? now()->addMinutes(15) : null,
                 ])->save();
+
+                if ($attempts === 5) {
+                    AppNotification::query()->create([
+                        'user_id' => $user->id,
+                        'title' => 'Akun dikunci sementara',
+                        'body' => 'Akun dikunci selama 15 menit setelah lima kali percobaan masuk gagal. Jika ini bukan Anda, segera periksa keamanan akun.',
+                        'type' => 'security',
+                        'created_at' => now(),
+                    ]);
+                }
             }
 
             $this->recordHistory($request, $user, $login, 'failed');

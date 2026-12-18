@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AiSummaryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ServiceRequestController;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:web')->prefix('v1')->group(function () {
     Route::get('/devices', [DeviceController::class, 'index']);
+    Route::post('/service-requests/{serviceRequest}/summary', [AiSummaryController::class, 'store']);
+    Route::post('/service-requests/{serviceRequest}/summary-feedback', [AiSummaryController::class, 'feedback']);
     Route::get('/service-requests', [ServiceRequestController::class, 'index']);
     Route::post('/service-requests', [ServiceRequestController::class, 'store']);
     Route::get('/service-requests/{serviceRequest}', [ServiceRequestController::class, 'show']);
