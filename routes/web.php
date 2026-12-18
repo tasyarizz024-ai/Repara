@@ -6,10 +6,12 @@ use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +39,14 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/ai/consult', [AiConsultController::class, 'store'])->name('ai.consult');
     Route::get('/account/login-histories', [AccountSecurityController::class, 'loginHistories'])->name('account.login-histories');
     Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->name('account.password.update');
+    Route::post('/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
+    Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
+    Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {
