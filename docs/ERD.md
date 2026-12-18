@@ -187,6 +187,23 @@ erDiagram
     }
 ```
 
+## Tambahan Minggu 12 — Batch 1
+
+Relasi transaksi tambahan yang dibuat setelah ERD awal:
+
+```mermaid
+erDiagram
+    service_requests ||--o{ estimates : "memiliki versi estimasi"
+    service_requests ||--o{ service_status_history : "memiliki riwayat status"
+    estimates ||--o{ stock_reservations : "menahan stok"
+    service_request_items ||--o{ stock_reservations : "asal kebutuhan suku cadang"
+    spare_parts ||--o{ stock_reservations : "dicadangkan"
+    users ||--o{ estimates : "membuat dan menyetujui"
+    users ||--o{ service_status_history : "mengubah status"
+```
+
+`estimates` dapat menyimpan beberapa versi untuk satu permintaan. Reservasi menunjuk rincian suku cadang tertentu agar jumlah yang ditahan dapat ditelusuri dan dilepas secara terukur.
+
 ## Alasan Normalisasi 3NF (Fitur #28)
 
 1. **Pemisahan `brands` dari `device_models` dan `devices`:**

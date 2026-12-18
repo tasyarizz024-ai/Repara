@@ -163,3 +163,52 @@ Keterangan umum:
 - **`ON DELETE RESTRICT`** dipakai pada seluruh referensi data induk dan kepemilikan penting (`organizations -> users/services`, `roles -> user_roles/roles`, `device_categories -> device_models/problem_types`, `brands -> device_models`, `device_models -> devices`, `users -> devices`, `problem_types -> services`) agar penghapusan induk tidak menghilangkan data anak atau riwayat transaksi secara tidak sengaja.
 - **`ON DELETE CASCADE`** hanya dipakai pada tabel jembatan murni (`role_permissions`) dan penetapan peran pengguna (`user_roles.user_id`) yang tidak memiliki arti jika baris induknya dihapus permanen.
 - **`ON DELETE SET NULL`** dipakai pada kolom jejak pelaku opsional (`users.deactivated_by`, `user_roles.assigned_by`, `ai_call_logs.user_id`) agar catatan audit/log tetap utuh meskipun akun terkait dihapus.
+
+## Tambahan Minggu 12 — Batch 1
+
+### 14. `estimates`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas versi estimasi |
+| `service_request_id` | `BIGINT UNSIGNED` | NO | `FK -> service_requests.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Permintaan servis |
+| `created_by` | `BIGINT UNSIGNED` | NO | `FK -> users.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Pembuat estimasi |
+| `approved_by` | `BIGINT UNSIGNED` | YES | `FK -> users.id (ON DELETE SET NULL, ON UPDATE CASCADE)` | Pelanggan yang menyetujui |
+| `service_amount` / `parts_amount` | `DECIMAL(14,2)` | NO | `DEFAULT 0, CHECK >= 0` | Nilai jasa dan suku cadang |
+| `discount_amount` | `DECIMAL(14,2)` | NO | `DEFAULT 0, CHECK >= 0` | Potongan estimasi versi ini |
+| `total_amount` | `DECIMAL(14,2)` | NO | `DEFAULT 0, CHECK >= 0` | Total setelah diskon |
+| `status` | `VARCHAR(30)` | NO | `DEFAULT 'draft', CHECK IN ('draft','pending','approved','rejected')` | Status versi estimasi |
+| `approved_at` | `TIMESTAMP` | YES | | Waktu persetujuan pelanggan |
+| `created_at` / `updated_at` | `TIMESTAMP` | YES | | Jejak waktu |
+
+### 15. `stock_reservations`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas reservasi |
+| `organization_id` | `BIGINT UNSIGNED` | NO | `FK -> organizations.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Pemilik stok |
+| `estimate_id` | `BIGINT UNSIGNED` | NO | `FK -> estimates.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Estimasi yang disetujui |
+| `service_request_item_id` | `BIGINT UNSIGNED` | NO | `FK -> service_request_items.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Rincian kebutuhan |
+| `spare_part_id` | `BIGINT UNSIGNED` | NO | `FK -> spare_parts.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Suku cadang terkait |
+| `qty` | `INT UNSIGNED` | NO | `CHECK > 0` | Jumlah stok yang ditahan |
+| `status` | `VARCHAR(20)` | NO | `DEFAULT 'reserved', CHECK IN ('reserved','released','consumed')` | Status reservasi |
+| `expires_at` / `released_at` | `TIMESTAMP` | YES | | Batas waktu dan waktu pelepasan |
+| `created_at` / `updated_at` | `TIMESTAMP` | YES | | Jejak waktu |
+
+`UNIQUE(estimate_id, service_request_item_id)` mencegah rincian yang sama ditahan dua kali pada satu estimasi. Persetujuan menaikkan `spare_parts.reserved_qty` tanpa mengurangi `stock_qty`; stok fisik tetap tercatat, sedangkan stok tersedia dihitung sebagai selisih keduanya.
+
+### 16. `service_status_history`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas riwayat |
+| `service_request_id` | `BIGINT UNSIGNED` | NO | `FK -> service_requests.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Permintaan yang berubah |
+| `changed_by` | `BIGINT UNSIGNED` | YES | `FK -> users.id (ON DELETE SET NULL, ON UPDATE CASCADE)` | Pelaku perubahan |
+| `from_status` | `VARCHAR(40)` | YES | | Status sebelumnya |
+| `to_status` | `VARCHAR(40)` | NO | | Status baru |
+| `note` | `VARCHAR(255)` | YES | | Keterangan perubahan |
+| `changed_at` | `TIMESTAMP` | NO | `CURRENT_TIMESTAMP, INDEX` | Waktu perubahan |
+
+### Objek database Batch 1
+- `fn_hitung_biaya(request_id)` menjumlahkan rincian jasa dan suku cadang lalu mengurangi diskon pada versi estimasi terbaru; hasil minimum nol.
+- `sp_setujui_estimasi(estimate_id, customer_id, OUT code, OUT message)` mengunci estimasi, permintaan, dan stok, membuat reservasi 30 menit, lalu memperbarui estimasi/status/riwayat dalam satu transaksi.
+- `v_device_category_tree` menampilkan kategori aktif, induk, kedalaman, dan jalur dengan CTE rekursif. Trigger kategori menolak siklus.
+- `v_role_inherited_permissions` menghitung izin langsung dan izin seluruh peran turunan dari `roles.parent_id`; peran pemilik menjadi induk peran teknisi. Trigger peran menolak siklus.
+- Trigger `AFTER UPDATE` dan `AFTER DELETE` pada `service_requests`, `spare_parts`, dan `users` menulis snapshot JSON ke `audit_logs`. Trigger tidak menyimpan sandi atau nomor telepon. `actor_id` berasal dari variabel koneksi `@repara_actor_id` bila tersedia; perubahan langsung di luar prosedur tetap tercatat dengan pelaku `NULL`.

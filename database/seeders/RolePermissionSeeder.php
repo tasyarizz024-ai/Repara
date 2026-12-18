@@ -12,17 +12,21 @@ class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        $technician = Role::query()->updateOrCreate(
-            ['name' => 'mitra_teknisi'],
-            ['display_name' => 'Mitra Teknisi', 'description' => 'Menerima pesanan, memeriksa, membuat estimasi']
-        );
-
         $owner = Role::query()->updateOrCreate(
             ['name' => 'mitra_pemilik'],
             [
-                'parent_id' => $technician->id,
+                'parent_id' => null,
                 'display_name' => 'Mitra Pemilik',
                 'description' => 'Mengelola mitra, menyetujui estimasi di atas ambang',
+            ]
+        );
+
+        $technician = Role::query()->updateOrCreate(
+            ['name' => 'mitra_teknisi'],
+            [
+                'parent_id' => $owner->id,
+                'display_name' => 'Mitra Teknisi',
+                'description' => 'Menerima pesanan, memeriksa, membuat estimasi',
             ]
         );
 

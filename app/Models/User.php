@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable([
     'organization_id',
@@ -77,18 +78,17 @@ class User extends Authenticatable
      */
     public function allPermissionNames(): array
     {
-        $activeRoles = $this->roles()
+        return DB::table('user_roles')
+            ->join('v_role_inherited_permissions as inherited', 'inherited.role_id', '=', 'user_roles.role_id')
+            ->join('permissions', 'permissions.id', '=', 'inherited.permission_id')
+            ->where('user_roles.user_id', $this->getKey())
             ->where(function ($query) {
                 $query->whereNull('user_roles.valid_until')
                     ->orWhere('user_roles.valid_until', '>', now());
             })
-            ->with('permissions')
-            ->get();
-
-        return $activeRoles
-            ->flatMap(fn (Role $role) => $role->permissions->pluck('name'))
-            ->unique()
-            ->values()
+            ->distinct()
+            ->orderBy('permissions.name')
+            ->pluck('permissions.name')
             ->all();
     }
 
