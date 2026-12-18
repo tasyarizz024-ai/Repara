@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\ServiceVersionController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AiConsultController;
+use App\Http\Controllers\ApiKeyController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ServiceRequestPrintController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -49,10 +51,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::post('/attachments', [AttachmentController::class, 'store'])->name('attachments.store');
-    Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/preferences', [NotificationController::class, 'updatePreferences'])->name('notifications.preferences.update');
+    Route::get('/account/api-keys', [ApiKeyController::class, 'index'])->name('account.api-keys.index');
+    Route::post('/account/api-keys', [ApiKeyController::class, 'store'])->name('account.api-keys.store');
+    Route::delete('/account/api-keys/{apiKey}', [ApiKeyController::class, 'destroy'])->name('account.api-keys.destroy');
+    Route::get('/service-requests/{serviceRequest}/print', [ServiceRequestPrintController::class, 'show'])->name('service-requests.print');
 });
 
 Route::middleware(['auth', 'permission:master.manage'])->prefix('admin')->name('admin.')->group(function () {

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
+use App\Models\NotificationPreference;
+use App\Services\NotificationPreferenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -42,5 +44,27 @@ class NotificationController extends Controller
         }
 
         return response()->json(['ok' => true]);
+    }
+
+    public function updatePreferences(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'notification_type' => ['required', 'in:'.implode(',', NotificationPreferenceService::DEFAULT_TYPES)],
+            'in_app_enabled' => ['required', 'boolean'],
+            'email_enabled' => ['required', 'boolean'],
+        ]);
+
+        $pref = NotificationPreference::query()->updateOrCreate(
+            [
+                'user_id' => $request->user()->id,
+                'notification_type' => $validated['notification_type'],
+            ],
+            [
+                'in_app_enabled' => (bool) $validated['in_app_enabled'],
+                'email_enabled' => (bool) $validated['email_enabled'],
+            ]
+        );
+
+        return response()->json(['ok' => true, 'preference' => $pref]);
     }
 }
