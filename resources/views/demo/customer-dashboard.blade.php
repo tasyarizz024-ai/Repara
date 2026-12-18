@@ -76,4 +76,6 @@
         </x-ui.glass-card>
     </div>
 </div>
+
+<x-ui.ai-floating-widget />
 @endsection

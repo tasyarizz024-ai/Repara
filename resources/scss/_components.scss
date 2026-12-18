@@ -454,3 +454,88 @@
         -webkit-backdrop-filter: blur(18px) saturate(140%);
     }
 }
+
+// Widget AI melayang pada dashboard pelanggan
+.ai-floating-root {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.ai-chat-panel {
+    width: min(380px, calc(100vw - 32px));
+    padding: 16px;
+}
+
+.ai-chat-panel__messages {
+    max-height: 290px;
+    overflow-y: auto;
+}
+
+.ai-floating-trigger {
+    min-height: 62px;
+    padding: 6px 16px 6px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    background: rgba(10, 15, 28, 0.90);
+    color: var(--text-primary);
+    box-shadow: var(--highlight-top), var(--accent-glow);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    transition:
+        transform var(--motion-micro) var(--motion-ease),
+        border-color var(--motion-micro) var(--motion-ease);
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-2px);
+        border-color: var(--accent-1);
+    }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .ai-floating-trigger {
+        background: rgba(15, 22, 38, 0.78);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+}
+
+.ai-mascot-frames {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 999px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.ai-mascot-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ai-mascot-img--blink {
+    opacity: 0;
+    animation: repara-ai-blink 3.6s infinite;
+}
+
+@keyframes repara-ai-blink {
+    0%, 78%, 84%, 88%, 94%, 100% {
+        opacity: 0;
+    }
+    80%, 82%, 90%, 92% {
+        opacity: 1;
+    }
+}

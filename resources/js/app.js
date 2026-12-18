@@ -9,6 +9,7 @@ import { initToasts } from './modules/toast';
 import { initOtpInputs } from './modules/otp';
 import { initPasswordRules } from './modules/password-rules';
 import { initRevealPassword } from './modules/reveal-password';
+import { initAiWidget } from './modules/ai-widget';
 
 function initServiceFilterChips() {
     const group = document.querySelector('[data-filter-chips]');
@@ -111,4 +112,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initRevealPassword();
     initServiceFilterChips();
     initCharts();
+    initAiWidget();
 });
