@@ -256,6 +256,30 @@ Handler database tetap memeriksa `last_activity` sesuai umur sesi Laravel. `expi
 
 Trigger `trg_services_au_master_versions` menyimpan seluruh keadaan layanan lama sebelum setiap `UPDATE`. Admin dapat membaca snapshot lewat endpoint versi dan memulihkan versi lama; pemulihan sendiri memicu snapshot keadaan yang digantikan sehingga riwayat tetap utuh.
 
+### 20. `import_batches`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas proses impor |
+| `organization_id` | `BIGINT UNSIGNED` | NO | `FK -> organizations.id (ON DELETE RESTRICT, ON UPDATE CASCADE)` | Organisasi pemilik data impor |
+| `imported_by` | `BIGINT UNSIGNED` | YES | `FK -> users.id (ON DELETE SET NULL, ON UPDATE CASCADE)` | Pengguna yang mengunggah |
+| `file_name` | `VARCHAR(180)` | NO | | Nama berkas asli untuk laporan |
+| `file_hash` | `CHAR(64)` | NO | `INDEX` | SHA-256 isi berkas untuk identifikasi |
+| `total_rows` / `imported_rows` / `failed_rows` | `INT UNSIGNED` | NO | `DEFAULT 0` | Ringkasan hasil proses |
+| `created_at` / `updated_at` | `TIMESTAMP` | YES | | Waktu proses |
+
+### 21. `import_errors`
+| Kolom | Tipe | Null | Constraint / Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `BIGINT UNSIGNED` | NO | `PK, AUTO_INCREMENT` | Identitas error baris |
+| `import_batch_id` | `BIGINT UNSIGNED` | NO | `FK -> import_batches.id (ON DELETE CASCADE, ON UPDATE CASCADE)` | Batch induk; error tidak bermakna tanpa batch |
+| `row_number` | `INT UNSIGNED` | NO | `UNIQUE(import_batch_id, row_number)` | Nomor baris CSV, termasuk header |
+| `sku` | `VARCHAR(60)` | YES | | SKU yang gagal jika dapat dibaca |
+| `reason` | `VARCHAR(255)` | NO | | Penyebab validasi atau penyimpanan gagal |
+| `row_data` | `JSON` | YES | | Nilai mentah untuk koreksi |
+| `created_at` | `TIMESTAMP` | NO | `CURRENT_TIMESTAMP` | Waktu error dicatat |
+
+Impor memakai header tetap `sku,name,unit,stock_qty,unit_price`. Baris valid diproses terpisah dari baris gagal. SKU existing hanya memperbarui katalog dan harga, bukan stok; SKU baru menambah stok awal lewat `stock_movements`, sehingga berkas yang sama dapat diulang tanpa menambah stok dua kali.
+
 Kuota default berasal dari `AI_DAILY_QUOTA` (20). Gateway membuat/mengunci baris per user dan tanggal sebelum memanggil client AI; permintaan yang habis dicatat sebagai `quota_exceeded` tanpa menghubungi penyedia. Perubahan batas oleh admin dicatat ke `activity_logs`.
 
 ### Perilaku keamanan Batch 2
